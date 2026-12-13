@@ -9,8 +9,8 @@ from .camara import Cam, fg, push, ridge, sky, terr
 from .canvas import R, addglow, blank, ease, font, full, grade, mask_full, smooth_noise, spring, vgrad, xf
 from .cenas import cena
 from .config import FPS, H, MARGIN, SAFE_Y0, SAFE_Y1, W
-from .efeitos import brasas, chispas, disco, fin, flashk, grain, haze, rayos, softblob, sombra, temblor
-from .figuras import ave, barco, pessoa, put
+from .efeitos import brasas, chispas, daun_jatuh, disco, fin, flashk, grain, haze, rayos, softblob, sombra, temblor
+from .figuras import ave, barco, bayangan_dinding, hantu, pessoa, pessoa_duduk, pessoa_jongkok, pessoa_lari, put, wajah_closeup
 from .texto import card, fit, hud, label, topband
 
 __all__ = [n for n in dir() if not n.startswith("_")]

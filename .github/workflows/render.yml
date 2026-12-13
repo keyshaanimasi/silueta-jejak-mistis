@@ -1,4 +1,4 @@
-name: Render Kontrakan Tes
+name: Render Kontrakan v2
 on:
   workflow_dispatch:
 jobs:
@@ -40,13 +40,13 @@ jobs:
           PYTHONPATH: .
           TMPDIR: ${{ github.workspace }}/.tmp
         run: |
-          mkdir -p .tmp kontrakan-tes/render_partes
-          time python -m silueta_studio.cli _part kontrakan-tes ${{ matrix.a0 }} ${{ matrix.a1 }} 18
-          ls -lh kontrakan-tes/render_partes/
+          mkdir -p .tmp kontrakan-v2/render_partes
+          time python -m silueta_studio.cli _part kontrakan-v2 ${{ matrix.a0 }} ${{ matrix.a1 }} 20
+          ls -lh kontrakan-v2/render_partes/
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.n }}
-          path: kontrakan-tes/render_partes/*.mp4
+          path: kontrakan-v2/render_partes/*.mp4
           retention-days: 3
   gabung:
     needs: render
@@ -66,10 +66,10 @@ jobs:
           for f in $(ls partes/p*.mp4 | sort); do echo "file '$PWD/$f'"; done > lista.txt
           cat lista.txt
           ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i lista.txt -c copy video.mp4
-          ffmpeg -y -hide_banner -loglevel error -i video.mp4 -i kontrakan-tes/mistura.mp3 -map 0:v:0 -map 1:a:0 -t 76.5 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart kontrakan-tes.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 kontrakan-tes.mp4
+          ffmpeg -y -hide_banner -loglevel error -i video.mp4 -i kontrakan-v2/mistura.mp3 -map 0:v:0 -map 1:a:0 -t 76.5 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart kontrakan-v2.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 kontrakan-v2.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: video-final
-          path: kontrakan-tes.mp4
+          path: kontrakan-v2.mp4
           retention-days: 7
