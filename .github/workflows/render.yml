@@ -1,0 +1,72 @@
+name: Render Kontrakan Tes
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 0, a0: 0, a1: 153}
+          - {n: 1, a0: 153, a1: 306}
+          - {n: 2, a0: 306, a1: 459}
+          - {n: 3, a0: 459, a1: 612}
+          - {n: 4, a0: 612, a1: 765}
+          - {n: 5, a0: 765, a1: 918}
+          - {n: 6, a0: 918, a1: 1071}
+          - {n: 7, a0: 1071, a1: 1224}
+          - {n: 8, a0: 1224, a1: 1377}
+          - {n: 9, a0: 1377, a1: 1530}
+          - {n: 10, a0: 1530, a1: 1683}
+          - {n: 11, a0: 1683, a1: 1836}
+          - {n: 12, a0: 1836, a1: 1989}
+          - {n: 13, a0: 1989, a1: 2142}
+          - {n: 14, a0: 2142, a1: 2295}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pillow scipy
+          ffmpeg -version | head -1
+      - name: Render shard
+        env:
+          PYTHONPATH: .
+          TMPDIR: ${{ github.workspace }}/.tmp
+        run: |
+          mkdir -p .tmp kontrakan-tes/render_partes
+          time python -m silueta_studio.cli _part kontrakan-tes ${{ matrix.a0 }} ${{ matrix.a1 }} 18
+          ls -lh kontrakan-tes/render_partes/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.n }}
+          path: kontrakan-tes/render_partes/*.mp4
+          retention-days: 3
+  gabung:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: partes
+          merge-multiple: true
+      - name: Gabung + mux audio
+        run: |
+          ls -lh partes/
+          for f in $(ls partes/p*.mp4 | sort); do echo "file '$PWD/$f'"; done > lista.txt
+          cat lista.txt
+          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i lista.txt -c copy video.mp4
+          ffmpeg -y -hide_banner -loglevel error -i video.mp4 -i kontrakan-tes/mistura.mp3 -map 0:v:0 -map 1:a:0 -t 76.5 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart kontrakan-tes.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 kontrakan-tes.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-final
+          path: kontrakan-tes.mp4
+          retention-days: 7
