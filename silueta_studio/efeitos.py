@@ -106,6 +106,20 @@ def chispas(f, x, y, t, n=16, seed=0, col=(255, 190, 100), h=420.0, k=1.0):
         addglow(f, x + dx * q + 26 * math.sin(q * 7 + w), y - h * q ** 0.8, 2.6, col, 1.8 * k * (1 - q) ** 1.2)
 
 
+def daun_jatuh(f, t, n=22, seed=0, col=(16, 26, 20), k=1.0, angin=-130.0, y0=-40, y1=1010):
+    """Daun jatuh berputar melayang tertiup angin (gerakan sekunder eksterior)."""
+    rr = np.random.default_rng(900 + seed)
+    for _ in range(n):
+        x0 = rr.uniform(0, W + 500); yb = rr.uniform(0, 1); sp = rr.uniform(0.55, 1.25)
+        ph = rr.uniform(0, 6.3); sz = rr.uniform(9, 20); rot = rr.uniform(1.6, 3.4)
+        life = (yb + t * sp * 0.085) % 1.0; y = y0 + (y1 - y0) * life
+        x = (x0 + angin * t * sp + 66 * math.sin(t * 1.35 * sp + ph)) % (W + 300) - 150
+        a = rot * t * sp + ph
+        pts = [(x + sz * math.cos(a + q), y + sz * 0.42 * math.sin(a + q)) for q in (0, 1.57, 3.14, 4.71)]
+        r = R(f, x - sz - 4, y - sz - 4, x + sz + 4, y + sz + 4)
+        if r.ok: r.poly(pts, col, a=min(1.0, k) * (0.35 + 0.65 * math.sin(math.pi * life)))
+
+
 def temblor(f, t, times, amp=11.0, rate=8.0):
     """Tremor de câmara nos impactos (as margens repetem-se, sem dar a volta)."""
     dx = dy = 0.0
