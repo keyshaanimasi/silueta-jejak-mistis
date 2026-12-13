@@ -33,6 +33,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install numpy pillow scipy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           ffmpeg -version | head -1
       - name: Render shard
         env:
@@ -57,6 +58,8 @@ jobs:
           pattern: shard-*
           path: partes
           merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Gabung + mux audio
         run: |
           ls -lh partes/
