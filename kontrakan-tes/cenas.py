@@ -250,7 +250,7 @@ def s09(f,tl,d,c):
     shower(f,1370,275,.55,tl)
     # hantu fade-in di celah pintu
     u=max(0.0,min(1.0,(tl-.55)/1.7)); alpha=.92*u*u*(3-2*u)
-    pessoa(f,1395,900,1.28,walk=0,marcha=0,facing=-1,alpha=alpha,rimcol=TEAL,rimk=1.0)
+    pessoa(f,1335,900,1.28,walk=0,marcha=0,facing=-1,alpha=alpha,rimcol=TEAL,rimk=1.0)
     pessoa(f,760,950,1.26,walk=0,marcha=0,facing=1,rimcol=PALE,rimk=.85)
     if tl>d-1.15: # fade to black penutup
         k=max(0.0,(d-tl)/1.15); f*=k*k
